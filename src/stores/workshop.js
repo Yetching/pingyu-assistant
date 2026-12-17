@@ -164,8 +164,21 @@ export const useWorkshopStore = defineStore('workshop', {
     shuffle(id) {
       const s = this.getById(id)
       if (!s) return
-      s.seed += 1
-      s.comment = generateComment(s, s.seed)
+      const prev = s.comment
+      let seed = s.seed
+      // 最多尝试 8 次，确保“换个写法”一定生成不同的文本
+      for (let k = 0; k < 8; k++) {
+        seed += 1
+        const next = generateComment(s, seed)
+        if (next !== prev) {
+          s.seed = seed
+          s.comment = next
+          this.persist()
+          return
+        }
+      }
+      s.seed = seed
+      s.comment = generateComment(s, seed)
       this.persist()
     },
 
