@@ -56,11 +56,12 @@ async function exportCurrent() {
 }
 
 async function exportAll() {
-  if (!store.students.length || exporting.value) return
+  const list = store.students.filter((s) => s.finalized)
+  if (!list.length || exporting.value) return
   exporting.value = true
   const prev = currentId.value
   try {
-    for (const s of store.students) {
+    for (const s of list) {
       currentId.value = s.id
       await nextTick()
       await new Promise((r) => setTimeout(r, 60))
@@ -98,8 +99,8 @@ async function exportAll() {
       </div>
       <div class="tools">
         <button class="btn ghost" @click="emit('back')">← 返回打标签</button>
-        <button class="btn" :disabled="exporting" @click="exportAll">
-          {{ exporting ? '导出中…' : '导出全部' }}
+        <button class="btn" :disabled="exporting || !finalizedCount" @click="exportAll">
+          {{ exporting ? '导出中…' : `导出全部（已定稿 ${finalizedCount}）` }}
         </button>
       </div>
     </div>
