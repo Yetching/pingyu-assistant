@@ -1,17 +1,13 @@
 import { defineStore } from 'pinia'
 import { generateComment } from '../utils/generate'
+import { DIMENSIONS } from '../data/templates'
 
 const STORAGE_KEY = 'pingyu-assistant-v1'
 
 function emptyTags() {
-  return {
-    learning: [],
-    thinking: [],
-    character: [],
-    attitude: [],
-    hobby: [],
-    growth: []
-  }
+  const tags = {}
+  for (const d of DIMENSIONS) tags[d.key] = []
+  return tags
 }
 
 function freshState() {
@@ -29,6 +25,13 @@ function loadState() {
     if (!raw) return null
     const data = JSON.parse(raw)
     if (!data || !Array.isArray(data.students)) return null
+    // 兼容旧数据：补齐后续新增维度的标签数组
+    for (const s of data.students) {
+      s.tags = s.tags || {}
+      for (const d of DIMENSIONS) {
+        if (!Array.isArray(s.tags[d.key])) s.tags[d.key] = []
+      }
+    }
     return { ...freshState(), ...data, selectedIds: [] }
   } catch {
     return null
